@@ -1,0 +1,9 @@
+Package: lxcc
+Version: 0.4
+Architecture: all
+Maintainer: lxcc contributors
+Depends: qemu-system-x86-64-headless
+Description: small standalone open source OS, run it by typing lxcc
+Filename: ./lxcc.deb
+Size: 8280
+SHA256: ab6cdaffa5bcb4787adb937db129f2c1af81d3b4ab1dce768511eb3c13a79edd
