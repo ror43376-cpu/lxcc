@@ -22,7 +22,10 @@ Exit: Ctrl+A then X.
 ## Limits
 BIOS/legacy only. Learning-grade security: the disk is not encrypted.
 
-## Termux package
-    ./pack.sh            # builds repo/lxcc.deb
-    apt install ./lxcc.deb
+## Termux package (1.0): lxcc shell + Alpine userland
+The kernel above stays as the standalone version. The package instead runs an
+Alpine userland under proot (BusyBox commands and `apk`) with the lxcc login.
+
+    ./pack.sh
+    apt install ./repo/lxcc.deb
     lxcc

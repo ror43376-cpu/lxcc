@@ -1,9 +1,9 @@
 Package: lxcc
-Version: 0.4
+Version: 1.0
 Architecture: all
 Maintainer: lxcc contributors
-Depends: qemu-system-x86-64-headless
-Description: small standalone open source OS, run it by typing lxcc
+Depends: proot, curl, tar, coreutils
+Description: lxcc shell with login, powered by an Alpine userland
 Filename: ./lxcc.deb
-Size: 8280
-SHA256: ab6cdaffa5bcb4787adb937db129f2c1af81d3b4ab1dce768511eb3c13a79edd
+Size: 3244
+SHA256: 1a8f8bceb625031a29becfda694a6a6e36528e7f4570a5c95d8917562a58e47b

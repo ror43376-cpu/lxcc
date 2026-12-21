@@ -1,0 +1,28 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# lxcc launcher: lxcc shell on top of an Alpine userland (proot)
+set -e
+PREFIX=/data/data/com.termux/files/usr
+BASE=$HOME/.lxcc; ROOT=$BASE/alpine
+if [ ! -f "$BASE/.ready" ]; then
+    case $(uname -m) in
+        aarch64) A=aarch64;; armv7*|armv8l) A=armv7;; x86_64) A=x86_64;; i?86) A=x86;;
+        *) echo "Unsupported CPU."; exit 1;;
+    esac
+    URL=https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/$A
+    mkdir -p "$ROOT"; cd "$BASE"
+    echo "Downloading Alpine base..."
+    F=$(curl -fsSL "$URL/latest-releases.yaml" | grep -o "alpine-minirootfs-[0-9.]*-$A\.tar\.gz" | head -n 1)
+    curl -fL -o "$F" "$URL/$F"
+    curl -fsSL -o "$F.sha256" "$URL/$F.sha256"
+    sha256sum -c "$F.sha256"
+    proot --link2symlink -0 tar -xzf "$F" -C "$ROOT" --exclude='dev/*'
+    rm -f "$F" "$F.sha256"
+    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$ROOT/etc/resolv.conf"
+    touch "$BASE/.ready"
+fi
+mkdir -p "$ROOT/etc/lxcc"
+cp "$PREFIX/share/lxcc/start.sh" "$PREFIX/share/lxcc/shrc" "$PREFIX/share/lxcc/logo" "$ROOT/etc/lxcc/"
+unset LD_PRELOAD
+exec proot --link2symlink --kill-on-exit -0 -r "$ROOT" -b /dev -b /proc -b /sys -w /root \
+    /usr/bin/env -i HOME=/root TERM="${TERM:-xterm-256color}" \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/sh /etc/lxcc/start.sh

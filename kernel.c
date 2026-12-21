@@ -13,7 +13,7 @@ typedef unsigned int u32; typedef unsigned long long u64;
 
 struct user { char name[NAME]; u32 salt; u64 hash; u8 used; };
 struct node { u8 used, dir, owner; signed char parent; char name[NAME]; char data[DATA]; };
-struct store { char magic[8]; struct user u[MAXU]; struct node n[MAXN]; };
+struct store { char magic[8]; struct user u[MAXU]; struct node n[MAXN]; u8 autologin; /* user index + 1, 0 = off */ };
 static union { struct store s; u8 raw[((sizeof(struct store)+511)/512)*512]; } disk;
 #define S disk.s
 #define SECTORS (sizeof(disk.raw)/512)
@@ -151,8 +151,12 @@ static void reboot(void){while(inb(0x64)&2);outb(0x64,0xFE);for(;;)__asm__("hlt"
 static void poweroff(void){outw(0x604,0x2000);outw(0xB004,0x2000);}
 #endif
 
-static void print(const char*s,u8 c){while(*s)putc_(*s++,c);}
-static void say(const char*s){print(s,GREY);putc_('\n',GREY);}
+static char cap[DATA]; static int capn, capturing;
+static void out(char c,u8 col){
+    if(!capturing)putc_(c,col); else if(capn<DATA-1)cap[capn++]=c;
+}
+static void print(const char*s,u8 c){while(*s)out(*s++,c);}
+static void say(const char*s){print(s,GREY);out('\n',GREY);}
 
 static void input(char*b,int max,int hidden){
     int n=0;
@@ -264,8 +268,8 @@ static int make(const char*name,int dir){
 }
 static void path(int d){if(d<0){print("~",RED);return;}path(S.n[d].parent);print("/",RED);print(S.n[d].name,RED);}
 static void prompt(void){
-    print(" \xDA\xC4\xC4(",RED);print(S.u[me].name,RED);print("@lxcc)-[",RED);path(cwd);print("]\n",RED);
-    print(" \xC0\xC4> ",RED);
+    print("\xDA\xC4\xC4(",RED);print(S.u[me].name,RED);print("@lxcc)-[",RED);path(cwd);print("]\n",RED);
+    print("\xC0\xC4> ",RED);
 }
 
 #include "commands.h"
@@ -282,5 +286,8 @@ __attribute__((section(".text.entry"))) void kmain(void){
     disk_load();
     if(!persist)say("RAM mode: data not saved.");
     while(!S.u[0].used){say("Create admin account");add_user();}
-    for(;;){login();clear();logo();shell();clear();logo();}
+    int u=S.autologin-1;
+    int skip=u>=0&&u<MAXU&&S.u[u].used;
+    if(skip){me=u;cwd=-1;}
+    for(;;){if(!skip)login();skip=0;clear();logo();shell();clear();logo();}
 }

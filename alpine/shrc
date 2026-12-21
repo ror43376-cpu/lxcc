@@ -1,0 +1,17 @@
+# lxcc shell settings (BusyBox ash)
+logo() {
+    printf '\033[2J\033[3J\033[H\033[1;31m'
+    c=$(stty size 2>/dev/null); c=${c#* }; n=$(( (${c:-80} - 35) / 2 )); [ $n -gt 0 ] || n=0
+    while IFS= read -r l; do printf '%*s%s\n' $n '' "$l"; done < "${LXDIR:-/etc/lxcc}/logo"
+    printf '\033[0m\n'
+}
+autologin() {
+    case $1 in
+        on) touch /etc/lxcc/autologin && echo "Autologin on.";;
+        off) rm -f /etc/lxcc/autologin && echo "Autologin off.";;
+        *) echo "Usage: autologin on|off";;
+    esac
+}
+PS1='\[\033[1;31m\]┌──($LXUSER@lxcc)-[\w]\n└─>\[\033[0m\] '
+alias clear=logo
+alias ll='ls -la'
